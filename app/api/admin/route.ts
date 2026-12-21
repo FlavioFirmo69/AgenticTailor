@@ -1,13 +1,19 @@
 import {NextRequest,NextResponse} from 'next/server';
 import {agentCatalog,setAgentActivation} from '@/lib/catalog';
 import {clients,validClient} from '@/lib/domain';
-import {transact} from '@/lib/store';
+import {pool,transact} from '@/lib/store';
 import {requireSuperuser,isDemoSuperuser} from '@/lib/access';
 import {ready} from '@/lib/projects-store';
 export const runtime='nodejs';
 export async function GET(req:NextRequest){try{
  await requireSuperuser(req);await ready();
- const installations=await Promise.all(clients.filter(c=>!process.env.CLIENT_ID||c.id===process.env.CLIENT_ID).map(async c=>({...c,enabledAgents:await transact(c.id,s=>s.enabledAgents??[])})));
+ const visible=clients.filter(c=>!process.env.CLIENT_ID||c.id===process.env.CLIENT_ID);
+ const {rows}=await pool().query<{client_id:string;agents:string[]|null}>(
+   "SELECT client_id, state->'enabledAgents' AS agents FROM tailor_demo_state WHERE client_id=ANY($1::text[])",
+   [visible.map(c=>c.id)]
+ );
+ const agents=new Map(rows.map(row=>[row.client_id,row.agents??[]]));
+ const installations=visible.map(c=>({...c,enabledAgents:agents.get(c.id)??[]}));
  return NextResponse.json({catalog:agentCatalog,installations,identity:{name:'Consulente',role:'superuser',mode:isDemoSuperuser(req)?'local-demo':'supabase'}});
 }catch(e){return NextResponse.json({error:(e as Error).message},{status:403});}}
 export async function POST(req:NextRequest){try{
