@@ -1,23 +1,16 @@
 import {createHash} from 'node:crypto';
-import {Pool} from 'pg';
-import path from 'node:path';
+import {centralDb} from '@/lib/central-db';
+
 import {connectDevice,digest} from '@/lib/company-link';
 
-let db:Pool|undefined;
+
 export async function POST(req:Request){
  const key=req.headers.get('authorization')?.match(/^Bearer ([A-F0-9]{64})$/)?.[1];
  const url=process.env.CENTRAL_DATABASE_URL;
  if(!url||req.headers.get('host')!=='agentic-tailor.vercel.app')return new Response(null,{status:404});
  if(!key)return new Response(null,{status:401});
  try{
-  if(!db){
-   const u=new URL(url);
-   if(u.protocol!=='postgresql:'||u.username!=='at_central.bdjwzlesqtpkydyudktu'||u.host!=='aws-1-eu-west-1.pooler.supabase.com:5432'||u.pathname!=='/postgres')throw Error();
-   u.search='';
-   u.searchParams.set('sslmode','verify-full');
-   u.searchParams.set('sslrootcert',path.join(process.cwd(),'database','supabase-ca.crt'));
-   db=new Pool({connectionString:u.href,max:2,connectionTimeoutMillis:8000});
-  }
+  const db=centralDb();
   if(req.headers.has('x-company-device')){
    const result=await connectDevice(db,digest(key),req.headers.get('x-company-device')??'',
     req.headers.get('x-company-computer')??'',req.headers.get('x-company-code')??'');

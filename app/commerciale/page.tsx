@@ -2,8 +2,9 @@ import {AgentStudio} from './AgentStudio';
 import {headers} from 'next/headers';
 import {NextRequest} from 'next/server';
 import {notFound, redirect} from 'next/navigation';
-import {Pool} from 'pg';
-import path from 'node:path';
+import {centralDb} from '@/lib/central-db';
+import InstallWindows from './InstallWindows';
+import {invite} from '@/lib/registration';
 import {authenticatedAdmin} from '@/lib/supabase-auth';
 import './commerciale.css';
 import PairCode from './PairCode';
@@ -16,23 +17,18 @@ async function generate(_:string,form:FormData){
  catch{return 'error'}
 }
 
-let pool:Pool|undefined;
+async function registrationCode(){
+ 'use server';
+ const db=await access(true);
+ try{return await invite(db)}catch{return 'error'}
+}
 const origin='https://agentic-tailor.vercel.app';
 async function access(write=false){
  const h=await headers();
  const url=process.env.CENTRAL_DATABASE_URL;
  if(!url || h.get('host')!==new URL(origin).host || (write && h.get('origin')!==origin)
    || !await authenticatedAdmin(new NextRequest(origin,{headers:new Headers(h)}))) notFound();
- if(!pool){
-  const u=new URL(url);
-  if(u.protocol!=='postgresql:' || u.username!=='at_central.bdjwzlesqtpkydyudktu' ||
-    u.host!=='aws-1-eu-west-1.pooler.supabase.com:5432'||u.pathname!=='/postgres') notFound();
-  u.search='';
-  u.searchParams.set('sslmode','verify-full');
-  u.searchParams.set('sslrootcert',path.join(process.cwd(),'database','supabase-ca.crt'));
-  pool=new Pool({connectionString:u.href,max:2,connectionTimeoutMillis:8000});
- }
- return pool;
+ return centralDb();
 }
 
 async function save(form:FormData){
@@ -119,6 +115,7 @@ export default async function Commerciale({searchParams}:{searchParams:Promise<{
  return <main className="sales license-hub">
   <a href="/admin">← Amministrazione</a>
   <div className="hub-title"><h1>Aziende e licenze</h1><span>{companies.length} aziende · {installs.length} installazioni</span></div>
+  <InstallWindows generate={registrationCode}/>
   <div className="hub-tools">{process.env.AT_AGENT_STUDIO==='1'&&<a href="/commerciale?studio=1">Creazione e rilascio agenti →</a>}
    <details><summary>＋ Nuova azienda</summary>
   <form action={save}><label>Nuova azienda<input name="name" required maxLength={120}/></label><button name="op" value="company">Registra azienda</button></form>

@@ -7,7 +7,7 @@ import {authConfigured,authSettings,authCookieOptions,accountForUser} from './li
 export async function proxy(request:NextRequest){
  const pathname=request.nextUrl.pathname;
  if(['/downloads/installer-prototype-test.zip','/downloads/installer-prototype-test.zip.sha256'].includes(pathname))return NextResponse.next();
- if(pathname==='/api/license/check'&&request.method==='POST')return NextResponse.next();
+ if(['/api/license/check','/api/license/register'].includes(pathname)&&request.method==='POST')return NextResponse.next();
  if(isDemoSuperuser(request))return NextResponse.next();
  if(pathname==='/login'||pathname==='/api/auth/login'||pathname==='/api/auth/logout')return NextResponse.next();
  function denied(){const response=pathname.startsWith('/api/')?NextResponse.json({error:'Autenticazione richiesta.'},{status:401}):NextResponse.redirect(new URL('/login',request.url));response.headers.set('Cache-Control','private, no-store');return response;}

@@ -44,3 +44,4 @@
 .license-hub label{max-width:100%;font-size:14px}
 .license-hub select,.license-hub input{font-size:15px;margin-top:4px}
 @media(max-width:650px){.license-hub .hub-row{grid-template-columns:1fr auto}.license-hub .hub-row form{justify-self:end}.license-hub .hub-tools{gap:4px 12px}.license-hub .hub-tabs a{padding:8px 12px}.license-hub .hub-license{padding:10px}.license-hub .hub-row{gap:8px}}
+.license-hub .windows-setup{background:#e8f4f3;padding:14px 18px;border-radius:12px;margin:14px 0}.windows-setup code{display:block;overflow-wrap:anywhere;user-select:all;font-size:16px}.windows-setup li{margin:6px 0}

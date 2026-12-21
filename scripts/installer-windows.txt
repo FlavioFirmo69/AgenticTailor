@@ -1,0 +1,11 @@
+Agentic Tailor 0.1.18 | Nuova azienda | Windows x64
+
+Una nuova installazione per profilo Windows. Occorrono Internet, privilegi di amministratore, porta 4313 libera e PostgreSQL 17 locale sulla porta 5432. Se assente, il programma avvia la procedura ufficiale di PostgreSQL. Mantieni le impostazioni predefinite e conserva la password di postgres. Non modificare installazioni già presenti di altre versioni.
+
+1. Estrai lo ZIP e avvia Installa.cmd come amministratore dallo stesso account Windows che userà il programma. Inserisci il nome della nuova azienda. Non crearla prima sul sito.
+2. Quando richiesto, apri https://agentic-tailor.vercel.app/commerciale con l'account del consulente. In Installa su Windows genera il codice monouso. Incollalo nella finestra del programma. È valido per 30 minuti. Non condividere il codice.
+3. Ricarica Aziende e licenze. Verifica nome azienda, PC e zero licenze. Autorizza solo il PC corretto entro 15 minuti, poi fai clic su Controlla autorizzazione nel programma locale. Se necessario genera un nuovo codice di collegamento dalla scheda installazione.
+4. Per riaprire usa il collegamento Agentic Tailor - Azienda. Per riprendere una registrazione interrotta riapri Installa.cmd dallo stesso account. In caso di timeout riprova con lo stesso codice ancora valido.
+
+La registrazione invia nome azienda, nome computer, identificativo e impronte delle chiavi. Le credenziali PostgreSQL restano sul PC. Il programma non assegna automaticamente agenti.
+Il profilo e il runtime sono in %LOCALAPPDATA%\AgenticTailor\Azienda. Non eliminare la cartella né sovrascrivere il database.
