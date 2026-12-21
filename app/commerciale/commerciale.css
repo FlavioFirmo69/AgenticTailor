@@ -1,0 +1,46 @@
+.sales{max-width:980px;margin:auto;padding:36px 5%;line-height:1.55}
+.sales a,.sales strong{color:#08685f}
+.sales section,.sales>form{background:white;border:1px solid #d5e5e0;border-radius:16px;margin-top:24px;padding:24px}
+.sales article,.sales details{border-top:1px solid #deebe6;padding:14px 0}
+.sales form{display:flex;align-items:end;gap:16px;flex-wrap:wrap;margin:15px 0}
+.sales h2,.sales h3{margin:0 auto 0 0;overflow-wrap:anywhere}
+.sales button,.sales select,.sales input:not([type=hidden],[type=checkbox]){display:block;border:1px solid #abc7c0;padding:10px;border-radius:8px;background:white;color:#203333;max-width:100%}
+.sales button{background:#08685f;color:white;cursor:pointer}
+.sales .agent-edit{display:grid;grid-template-columns:minmax(0,1fr);align-items:start}.sales .agent-edit textarea,.sales .agent-edit input{display:block;width:100%;padding:12px;border:1px solid #abc7c0;border-radius:8px;font:inherit}.sales .agent-version{overflow-wrap:anywhere}.sales .agent-version form{border-top:1px solid #deebe6;padding-top:16px}.sales .agent-edit button{justify-self:start}
+.sales summary{cursor:pointer;font-weight:600}
+
+.license-hub{max-width:1080px;padding:24px clamp(12px,4vw,36px);color:#163557;font:15px/1.45 system-ui;min-width:0}
+.license-hub *{box-sizing:border-box}
+.license-hub .hub-title,.license-hub .hub-tools,.license-hub .hub-tabs{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap}
+.license-hub .hub-title{justify-content:space-between;margin:10px 0}
+.license-hub h1{font-size:clamp(24px,4vw,32px);letter-spacing:-.04em;margin:0}
+.license-hub h2{font-size:21px;letter-spacing:-.02em}
+.license-hub h3{font-size:15px;margin-top:18px}
+.license-hub .hub-title>span,.license-hub .hub-meta,.license-hub small{font-size:13px;color:#516880}
+.license-hub .hub-meta{margin:6px 0 14px}
+.license-hub .hub-tools{align-items:flex-start}
+.license-hub details{padding:7px 0;border:0}
+.license-hub summary{color:#145c63;width:fit-content;font-size:14px}
+.license-hub .hub-tabs{margin-top:16px;gap:6px;background:#e6edf5;border-radius:12px;padding:5px}
+.license-hub .hub-tabs a{padding:9px 18px;font-weight:600;background:transparent;color:#17365d;border-radius:9px;overflow-wrap:anywhere;text-decoration:none}
+.license-hub .hub-tabs a[aria-current]{background:#17365d;color:white}
+.license-hub .hub-tabs a:not([aria-current]):hover{background:white}
+.license-hub .hub-install{padding:clamp(14px,3vw,24px);margin:14px 0}
+.license-hub .hub-install>.hub-title{margin-top:0}
+.license-hub .hub-license{border:1px solid #dae5ef;border-radius:12px;padding:12px 16px 5px;margin:10px 0}
+.license-hub .hub-row{display:grid;grid-template-columns:minmax(120px,1fr) auto minmax(110px,1fr) auto;align-items:center;gap:10px 20px}
+.license-hub .hub-row b{font-size:17px}
+.license-hub .hub-pill,.license-hub .hub-title .hub-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 11px;background:#def4eb;color:#086353;border-radius:24px;font-size:13px;font-weight:600;width:fit-content}
+.license-hub .hub-pill:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.license-hub .hub-pill.off,.license-hub .hub-title .off{background:#fff0de;color:#8a480b}
+.license-hub .hub-row form{margin:0}
+.license-hub button{font:600 14px system-ui;padding:9px 15px;border-color:transparent}
+.license-hub button:hover{filter:brightness(.92)}
+.license-hub button.hub-stop{background:#fff6f5;color:#a52b26;border-color:#efc6c3}
+.license-hub .hub-more{padding:14px 0;border-top:1px solid #dde7ef}
+.license-hub .hub-more:last-child{padding-bottom:0}
+.license-hub .hub-ok,.license-hub .hub-error{padding:10px 14px;border-radius:9px;background:#def4eb;color:#086353}
+.license-hub .hub-error{background:#fff0de;color:#8a480b}
+.license-hub label{max-width:100%;font-size:14px}
+.license-hub select,.license-hub input{font-size:15px;margin-top:4px}
+@media(max-width:650px){.license-hub .hub-row{grid-template-columns:1fr auto}.license-hub .hub-row form{justify-self:end}.license-hub .hub-tools{gap:4px 12px}.license-hub .hub-tabs a{padding:8px 12px}.license-hub .hub-license{padding:10px}.license-hub .hub-row{gap:8px}}

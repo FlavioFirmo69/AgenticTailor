@@ -14,7 +14,7 @@ export async function GET(req:NextRequest){try{
  );
  const agents=new Map(rows.map(row=>[row.client_id,row.agents??[]]));
  const installations=visible.map(c=>({...c,enabledAgents:agents.get(c.id)??[]}));
- return NextResponse.json({catalog:agentCatalog,installations,identity:{name:'Consulente',role:'superuser',mode:isDemoSuperuser(req)?'local-demo':'supabase'}});
+ return NextResponse.json({catalog:agentCatalog,installations,commercialAccess:Boolean(process.env.CENTRAL_DATABASE_URL)&&!isDemoSuperuser(req)&&req.headers.get('host')==='agentic-tailor.vercel.app',identity:{name:'Consulente',role:'superuser',mode:isDemoSuperuser(req)?'local-demo':'supabase'}});
 }catch(e){return NextResponse.json({error:(e as Error).message},{status:403});}}
 export async function POST(req:NextRequest){try{
  await requireSuperuser(req);await ready();
