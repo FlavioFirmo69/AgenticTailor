@@ -1,15 +1,15 @@
 param([switch]$EngineOnly)
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path "$PSScriptRoot\..\..").Path
-$base=Join-Path $repo 'data\build-020'
+$base=Join-Path $repo 'data\build-021'
 $runtime=Join-Path $base ('runtime-'+[guid]::NewGuid().ToString('N'))
 $package=Join-Path $base 'runtime.zip'
-$target=Join-Path $repo 'public\downloads\AgenticTailor-Setup-0.1.20.exe'
+$target=Join-Path $repo 'public\downloads\AgenticTailor-Setup-0.1.21.exe'
 $compiler="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 Push-Location $repo
 try{
  New-Item -ItemType Directory -Force "$runtime\scripts","$runtime\public\branding"|Out-Null
- foreach($file in 'company-access.mjs','company-brand.mjs','company-cad.mjs','company-home-client.js','company-home-domain.mjs','company-home.css','company-home.mjs','company-local.mjs','company-policy.mjs','company-setup.mjs','company-ticket.mjs','company-ui.mjs','company-wizard.mjs','company-enroll.mjs'){
+ foreach($file in 'company-access.mjs','company-brand.mjs','company-cad.mjs','company-release.mjs','company-provision-cad.mjs','company-home-client.js','company-home-domain.mjs','company-home.css','company-home.mjs','company-local.mjs','company-policy.mjs','company-setup.mjs','company-ticket.mjs','company-ui.mjs','company-wizard.mjs','company-enroll.mjs'){
   Copy-Item -LiteralPath "scripts\$file" -Destination "$runtime\scripts"
  }
  $brand="$repo\public\branding\cesare-strategy-navy.png"

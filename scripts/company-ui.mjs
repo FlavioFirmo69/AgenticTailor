@@ -17,7 +17,7 @@ const check='<form method="post" action="/check"><button class="soft">Verifica o
 import {context,home} from './company-home.mjs';
 import {handleCad} from './company-cad.mjs';
 import {homeAction} from './company-home-domain.mjs';
-export function localUI({access,db,p,read,refresh,tickets,key,cad}){
+export function localUI({access,db,p,read,refresh,tickets,key,cad:initialCad,getCad=()=>initialCad}){
  const cookie='at_'+p.port;
  return async function handle(req,res){
   if(serveBrand(req,res))return;
@@ -75,7 +75,7 @@ export function localUI({access,db,p,read,refresh,tickets,key,cad}){
   }
   const adminUser=await access.administrator();
   const isAdmin=access.role(token)==='admin';
-  if(!access.valid(token,isAdmin?adminUser?.revision:account.revision)){
+  if(!access.valid(token,isAdmin?adminUser?.revision:account.revision,url.pathname!=='/agents/status')){
    if(post&&req.url==='/login'){
     const session=await access.login(form.get('email')??'',form.get('password')??'');
     return session?redirect('/',session):redirect('/?msg=login');
@@ -94,7 +94,12 @@ export function localUI({access,db,p,read,refresh,tickets,key,cad}){
    }
    return send(change);
   }
+  const cad=getCad();
   const cadActive=Boolean(cad&&status.agents.includes('cad-blocks')&&(await db.query("SELECT enabled FROM company.assignments WHERE agent='cad-blocks'")).rows[0]?.enabled);
+  if(req.method==='GET'&&url.pathname==='/agents/status'){
+   res.writeHead(200,{'Content-Type':'application/json'});
+   return res.end(JSON.stringify({cadActive}));
+  }
   if(['/blocchi-cad','/api/cad-library','/cad/client.js','/cad/client.css'].includes(url.pathname)){
    if(!cadActive){res.writeHead(403,{'Content-Type':'application/json'});return res.end(JSON.stringify({error:'Blocchi CAD non abilitato.'}))}
    return handleCad(req,res,url,cadBody,cad,p);
@@ -145,7 +150,7 @@ export function localUI({access,db,p,read,refresh,tickets,key,cad}){
   }
   if(url.pathname==='/'){
    const nonce=randomBytes(18).toString('base64');
-   res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'nonce-"+nonce+"'; img-src 'self' data:; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
+   res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'nonce-"+nonce+"'; connect-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
    return send(home(ctx,hidden,nonce),notice);
   }
   if(url.pathname!=='/admin')return res.writeHead(404).end();

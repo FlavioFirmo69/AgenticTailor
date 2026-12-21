@@ -24,6 +24,13 @@ export async function POST(req:Request){
    AND (formula<>'subscription' OR deadline >= (now() AT TIME ZONE 'Europe/Rome')::date)), '[]') agents FROM i`,
    [createHash('sha256').update(key).digest('hex')]);
   if(!rows.length)return new Response(null,{status:403});
+  if(req.headers.get('x-agent-package')==='cad-blocks/1.0.0'){
+   if(!rows[0].agents.some((a:{code:string})=>a.code==='cad-blocks'))return new Response(null,{status:403});
+   const approved=await db.query('SELECT 1 FROM central.pairings WHERE installation_id=$1 AND approved_at IS NOT NULL',[rows[0].id]);
+   if(!approved.rowCount)return new Response(null,{status:403});
+   const {default:bundle}=await import('./cad-1.json');
+   return new Response(Uint8Array.from(Buffer.from(bundle.payload,'base64')),{headers:{'Cache-Control':'private, no-store','Content-Type':'application/octet-stream'}});
+  }
   if(!rows[0].suspended&&process.env.AT_AGENT_STUDIO==='1'){
    const trials=await db.query(`SELECT v.code,v.version,v.name,v.instructions,v.fields FROM central.agent_trials t
     JOIN central.agent_versions v USING(code,version)

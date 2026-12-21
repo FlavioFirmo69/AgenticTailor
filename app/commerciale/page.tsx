@@ -178,7 +178,7 @@ export default async function Commerciale({searchParams}:{searchParams:Promise<{
       <form action={save}>{context}<input type="hidden" name="id" value={i.id}/><label><input type="checkbox" name="enabled"/> Attiva subito</label>
        <label>Agente<select name="agent" required defaultValue=""><option disabled value="">Scegli agente</option>{available.map(a=><option key={a.code} value={a.code}>{a.name}</option>)}</select></label>
        <button name="op" value="license">Assegna licenza perpetua</button>
-      </form><small>La prima licenza è perpetua. Senza la spunta resta disattivata. Il pacchetto software si installa separatamente.</small>
+      </form><small>La prima licenza è perpetua. Senza la spunta resta disattivata. Da Windows v0.1.21 Blocchi CAD si installa automaticamente alla verifica della licenza.</small>
      </details>}
      <details className="hub-more" open={Boolean(i.provisioned&&!i.approved_at)}><summary>Gestisci installazione e computer</summary>
     {ready&&i.provisioned&&<div>

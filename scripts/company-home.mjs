@@ -53,7 +53,7 @@ export function home(ctx,hidden,nonce){
  <div class="history">${list.map(c=>`<div data-search="${esc([c.title,...c.messages.flatMap(m=>m.slice(0,2))].join(' '))}">${chatLink(c)}</div>`).join('')}
  <p id="empty" ${list.length?'hidden':''}>${list.length?'Nessun risultato.':tab==='shared'?'Nessuna chat ricevuta.':tab==='archive'?'Nessuna chat archiviata.':'Le nuove conversazioni appariranno qui.'}</p></div>
  <div class="bottom">${link('board','Bacheca'+(unread.length?' ('+unread.length+')':''),'/?view=board')}
- ${ctx.cadActive?link('panel','Blocchi CAD','/blocchi-cad'):''}
+ <div id="cadLink" ${ctx.cadActive?'':'hidden'}>${link('panel','Blocchi CAD','/blocchi-cad')}</div>
  ${link('company','Amministrazione','/admin')}${isAdmin?'':link('settings','Configurazione','/configura')}
  <div class="identity"><b>${esc(email[0].toUpperCase())}</b><div><strong>${role}</strong><span title="${esc(email)}">${esc(email)}</span></div>
  <form action="/logout" method="post"><button class="soft" title="Esci" aria-label="Esci">${icon('exit')}</button></form></div></div></nav>`;
@@ -85,7 +85,7 @@ export function home(ctx,hidden,nonce){
  ${dialog('publish','Nuovo avviso',form('publish','<p>Visibile a tutti gli utenti di questa azienda.</p><label>Titolo<input name="title" maxlength="100" required></label><label>Comunicazione<textarea name="body" rows="4" maxlength="3000" required></textarea></label><label>Scadenza facoltativa<input type="date" name="expires"></label><label><input type="checkbox" name="urgent">Priorità alta</label><label><input type="checkbox" name="ack">Richiedi conferma di lettura</label><button>Pubblica in bacheca</button>'))}</div>`;
  const parts={
   today:['today','Oggi','<strong id="clock"></strong><p id="day"></p>'],
-  company:['company','Azienda',`<strong>${esc(name)}</strong><p>${esc(pref.sector||'Settore da specificare')}</p><span class="tag">${ctx.cadActive?'Blocchi CAD attivo':'Nessun agente attivo'}</span>`],
+  company:['company','Azienda',`<strong>${esc(name)}</strong><p>${esc(pref.sector||'Settore da specificare')}</p><span id="cadStatus" class="tag">${ctx.cadActive?'Blocchi CAD attivo':'Nessun agente attivo'}</span>`],
   account:['account','Account',`<strong>${role}</strong><p>${esc(email)}</p>`],
   shared:['users','Condivise con te',others.length?others.slice(0,3).map(chatLink).join(''):'<p>Nessuna chat condivisa</p>'],
   board:['board','Bacheca',`<a href="/?view=board">${posts.length?esc(posts[0].title):'Apri la bacheca'} →</a>`],

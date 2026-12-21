@@ -62,10 +62,10 @@ export async function accessStore(db,id,key,{testMode=false}={}){
   sessions.set(token,{revision,role,last:Date.now()});
   return token;
  }
- function valid(token,revision){
+ function valid(token,revision,touch=true){
   const session=sessions.get(token);
   if(!session||session.revision!==revision||Date.now()-session.last>=1800000){sessions.delete(token);return false}
-  session.last=Date.now();
+  if(touch)session.last=Date.now();
   return true;
  }
  return {read,sync,login,valid,openSession,administrator,role:token=>sessions.get(token)?.role,logout:token=>sessions.delete(token)};

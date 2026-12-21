@@ -1,5 +1,16 @@
 (()=>{
  const root=document.querySelector('.workspace');
+ async function agents(){
+  try{
+   const r=await fetch('/agents/status',{cache:'no-store'});
+   if(!r.ok)return;
+   const {cadActive}=await r.json();
+   document.getElementById('cadLink').hidden=!cadActive;
+   const label=document.getElementById('cadStatus');
+   if(label)label.textContent=cadActive?'Blocchi CAD attivo':'Nessun agente attivo';
+  }catch{}
+ }
+ setInterval(agents,10000);
  const scheme=matchMedia('(prefers-color-scheme: dark)');
  if(root.dataset.mode==='auto'){
   const adapt=()=>root.dataset.mode=scheme.matches?'dark':'light';

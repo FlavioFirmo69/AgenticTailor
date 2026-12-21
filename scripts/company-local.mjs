@@ -5,7 +5,7 @@ import pg from 'pg';
 import fs from 'node:fs';
 import http from 'node:http';
 import path from 'node:path';
-import {loadCad} from './company-cad.mjs';
+import {provisionCad} from './company-provision-cad.mjs';
 import {policy} from './company-policy.mjs';
 
 const n=process.argv[2];
@@ -67,12 +67,16 @@ if(process.argv.includes('--test')){
  const update=async()=>{await refresh();if(policy(await read()).state!=='Bloccata')await access.sync().catch(()=>false)};
  const base=path.join(installRoot,n);
  let cad;
- if(fs.existsSync(path.join(base,'cad-v1','release.json'))){
-  const pool=new pg.Pool({...cfg,max:4,options:'-c search_path=company,pg_catalog'});
-  pool.on('error',()=>console.error('Connessione CAD interrotta'));
-  try{cad=await loadCad(base,p,pool)}catch{await pool.end();console.error('Pacchetto CAD non disponibile')}
+ const pool=new pg.Pool({...cfg,max:4,options:'-c search_path=company,pg_catalog'});
+ pool.on('error',()=>console.error('Connessione CAD interrotta'));
+ async function activate(){
+  if(!cad&&policy(await read()).agents.includes('cad-blocks')&&
+     (online||fs.existsSync(path.join(base,'cad-v1','release.json'))))
+   cad=await provisionCad(base,p,pool,licenseUrl,key);
  }
- const handle=localUI({access,db,p,key,read,cad,refresh:update,tickets:ticketReceiver(key,p.id)});
+ let job;
+ const run=(full=false)=>job??=(full?update():refresh()).then(activate).catch(e=>console.error('Aggiornamento non disponibile',e.code??e.name)).finally(()=>{job=null});
+ const handle=localUI({access,db,p,key,read,getCad:()=>cad,refresh:()=>run(true),tickets:ticketReceiver(key,p.id)});
  http.createServer(async(req,res)=>{
   res.setHeader('Cache-Control','no-store');
   res.setHeader('Content-Security-Policy',"default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
@@ -84,8 +88,7 @@ if(process.argv.includes('--test')){
   }
   try{await handle(req,res)}catch{res.writeHead(503).end('Servizio locale non disponibile')}
  }).listen(p.port,'127.0.0.1');
- const run=()=>update().catch(()=>console.error(n,'Aggiornamento indisponibile'));
- void run();
- setInterval(run,86400000);
- if(cad)setInterval(()=>void refresh(),300000);
+ void run(true);
+ setInterval(()=>run(true),86400000);
+ setInterval(run,45000);
 }

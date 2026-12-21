@@ -8,8 +8,8 @@ using System.Threading.Tasks;
 using System.Reflection;
 [assembly:AssemblyTitle("Agentic Tailor · Installazione aziendale")]
 [assembly:AssemblyProduct("Agentic Tailor")]
-[assembly:AssemblyVersion("0.1.20.0")]
-[assembly:AssemblyFileVersion("0.1.20.0")]
+[assembly:AssemblyVersion("0.1.21.0")]
+[assembly:AssemblyFileVersion("0.1.21.0")]
 namespace AgenticTailor {
 public sealed class Setup:Form {
  readonly Color navy=Color.FromArgb(17,40,67),teal=Color.FromArgb(0,105,95),muted=Color.FromArgb(68,88,109);
@@ -48,7 +48,7 @@ public sealed class Setup:Form {
    var l=TextAt("   0"+(i+1)+"     "+names[i],14,142+53*i,194,44,10,Color.White,true);
    l.TextAlign=ContentAlignment.MiddleLeft;l.BackColor=navy;steps[i]=l;l.Parent=rail;
   }
-  var version=TextAt("Windows x64   /   0.1.20",26,441,190,25,9,Color.LightSteelBlue);version.BackColor=navy;version.Parent=rail;
+  var version=TextAt("Windows x64   /   0.1.21",26,441,190,25,9,Color.LightSteelBlue);version.BackColor=navy;version.Parent=rail;
   heading=TextAt("",257,33,500,49,21,navy,true);
   description=TextAt("",260,91,478,76,11,muted);
   caption=TextAt("",260,177,478,25,10,navy,true);
