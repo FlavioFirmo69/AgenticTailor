@@ -41,21 +41,26 @@ function Read-ProtectedSecret([string]$path){
  return [Text.Encoding]::UTF8.GetString($bytes)
 }
 
-function Test-PortFree([int]$port){
- $listeners=@(Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue)
- if($listeners.Count){throw "La porta locale $port e' gia occupata; nessun processo e' stato modificato."}
+function Get-CompanyPort {
+ foreach($candidate in 4313..4399){
+  $loop=[Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback,$candidate)
+  try{$loop.ExclusiveAddressUse=$true;$loop.Start();return $candidate}
+  catch [Net.Sockets.SocketException]{continue}
+  finally{$loop.Stop()}
+ }
+ throw 'Nessuna porta disponibile fra 4313 e 4399.'
 }
 
 
 if(!(Test-Path -LiteralPath $profileFile)){
  if(!(Test-Administrator)){throw 'Avvia Installa.cmd come amministratore con il tuo account Windows.'}
  if(Test-Path -LiteralPath $root){throw 'Cartella esistente senza profilo. Nessun file sovrascritto.'}
- Test-PortFree 4313
+ $port=Get-CompanyPort
  $name=(Read-Host 'Ragione sociale della nuova azienda').Trim()
  if(!$name -or $name.Length -gt 120 -or $name -match '[\x00-\x1f]'){throw 'Nome non valido.'}
  $id=[guid]::NewGuid().ToString()
  $n='AT_'+$id.Replace('-','').Substring(0,12)
- $profile=@{id=$id;n=$n;name=$name;database="AgenticTailor_$n";user=('at_'+$n.ToLowerInvariant());port=4313}
+ $profile=@{id=$id;n=$n;name=$name;database="AgenticTailor_$n";user=('at_'+$n.ToLowerInvariant());port=$port}
  if((Read-Host "Creare $name su questo PC e registrarla su Vercel? Digita INSTALLA") -cne 'INSTALLA'){throw 'Annullato'}
 $existingServices=@(Get-Service -Name 'postgresql*' -ErrorAction SilentlyContinue)
 $postgres=Get-Service -Name $serviceName -ErrorAction SilentlyContinue
@@ -74,7 +79,7 @@ $postgresInstaller=Join-Path $tempRoot 'postgresql-17.12-4-windows-x64.exe'
 
 try{
  $nodeUrl="https://nodejs.org/dist/v$nodeVersion/node-v$nodeVersion-win-x64.zip"
- Invoke-WebRequest -Uri $nodeUrl -OutFile $nodeArchive
+ Invoke-WebRequest -UseBasicParsing -Uri $nodeUrl -OutFile $nodeArchive
  if((Get-FileHash -LiteralPath $nodeArchive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $nodeHash){
   throw 'Hash del pacchetto Node.js non valido.'
  }
@@ -86,7 +91,7 @@ try{
  if(!$postgres){
   $listener=@(Get-NetTCPConnection -LocalPort 5432 -State Listen -ErrorAction SilentlyContinue)
   if($listener.Count){throw 'La porta 5432 e'' occupata; PostgreSQL non verra installato.'}
-  Invoke-WebRequest -Uri 'https://get.enterprisedb.com/postgresql/postgresql-17.12-4-windows-x64.exe' -OutFile $postgresInstaller
+  Invoke-WebRequest -UseBasicParsing -Uri 'https://get.enterprisedb.com/postgresql/postgresql-17.12-4-windows-x64.exe' -OutFile $postgresInstaller
   if((Get-FileHash -LiteralPath $postgresInstaller -Algorithm SHA256).Hash.ToLowerInvariant() -ne $postgresHash){
    throw 'Hash dell installer PostgreSQL non valido.'
   }
@@ -157,7 +162,7 @@ if(!(Test-Path -LiteralPath (Join-Path $root 'registered'))){
 }
 $shortcut=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Agentic Tailor - Azienda.lnk'))
 $shortcut.TargetPath="$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe"
-$shortcut.Arguments='-NoProfile -File "'+(Join-Path $root 'Avvia.ps1')+'"'
+$shortcut.Arguments='-NoProfile -ExecutionPolicy RemoteSigned -File "'+(Join-Path $root 'Avvia.ps1')+'"'
 $shortcut.WorkingDirectory=$root
 $shortcut.Save()
 & (Join-Path $root 'Avvia.ps1')

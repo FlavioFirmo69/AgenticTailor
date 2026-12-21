@@ -12,7 +12,7 @@ $script=Join-Path $runtime 'scripts\company-local.mjs'
 if(!(Test-Path -LiteralPath (Join-Path $root 'registered'))){throw 'Completa la registrazione con Installa.cmd.'}
 $listener=Get-NetTCPConnection -LocalPort $profile.port -State Listen -ErrorAction SilentlyContinue
 if($listener){
- $owner=Get-CimInstance Win32_Process -Filter ('ProcessId='+$listener[0].OwningProcess)
+ $owner=Get-CimInstance Win32_Process -Filter ('ProcessId='+@($listener)[0].OwningProcess)
  if($owner.ExecutablePath -ne $node -or !$owner.CommandLine.Contains($script)){throw 'Porta occupata da un altro programma.'}
 }else{
  try{
