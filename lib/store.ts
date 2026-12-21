@@ -1,3 +1,4 @@
+import {databaseConnection} from './database-connection';
 import {Pool} from 'pg';
 import {mkdir,readFile,writeFile,rename} from 'node:fs/promises';
 import path from 'node:path';
@@ -5,7 +6,7 @@ import {State,emptyState} from './domain';
 const globals=globalThis as unknown as {tailorPool?:Pool;tailorPoolUrl?:string;tailorLocks?:Map<string,Promise<unknown>>};
 const locks=globals.tailorLocks??=new Map();
 export const storageMode=()=>process.env.DATABASE_URL?(process.env.DATABASE_URL===process.env.SUPABASE_MIGRATION_URL?'Supabase · PostgreSQL':'PostgreSQL'):'Archivio locale demo';
-export function pool(){const url=process.env.DATABASE_URL;if(!globals.tailorPool||globals.tailorPoolUrl!==url){void globals.tailorPool?.end().catch(()=>{});globals.tailorPool=new Pool({connectionString:url,max:5,connectionTimeoutMillis:10000});globals.tailorPoolUrl=url;}return globals.tailorPool;}
+export function pool(){const url=process.env.DATABASE_URL;if(!globals.tailorPool||globals.tailorPoolUrl!==url){void globals.tailorPool?.end().catch(()=>{});globals.tailorPool=new Pool({connectionString:databaseConnection(url),max:5,connectionTimeoutMillis:10000});globals.tailorPoolUrl=url;}return globals.tailorPool;}
 async function locked<T>(key:string,fn:()=>Promise<T>):Promise<T>{const old=locks.get(key)??Promise.resolve();const next=old.catch(()=>{}).then(fn);locks.set(key,next);try{return await next;}finally{if(locks.get(key)===next)locks.delete(key);}}
 export async function transact<T>(client:string,fn:(s:State)=>T|Promise<T>):Promise<T>{
  return locked(client,async()=>{
