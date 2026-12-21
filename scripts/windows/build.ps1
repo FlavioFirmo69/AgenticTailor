@@ -1,10 +1,10 @@
 param([switch]$EngineOnly)
 $ErrorActionPreference='Stop'
 $repo=(Resolve-Path "$PSScriptRoot\..\..").Path
-$base=Join-Path $repo 'data\build-019'
+$base=Join-Path $repo 'data\build-020'
 $runtime=Join-Path $base ('runtime-'+[guid]::NewGuid().ToString('N'))
 $package=Join-Path $base 'runtime.zip'
-$target=Join-Path $repo 'public\downloads\AgenticTailor-Setup-0.1.19.exe'
+$target=Join-Path $repo 'public\downloads\AgenticTailor-Setup-0.1.20.exe'
 $compiler="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 Push-Location $repo
 try{

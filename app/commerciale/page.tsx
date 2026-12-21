@@ -17,10 +17,12 @@ async function generate(_:string,form:FormData){
  catch{return 'error'}
 }
 
-async function registrationCode(){
+async function registrationCode(_:string,form:FormData){
  'use server';
  const db=await access(true);
- try{return await invite(db)}catch{return 'error'}
+ const target=form.get('target');
+ if(typeof target!=='string'||!target)return 'error';
+ try{return await invite(db,target==='new'?null:target)}catch{return 'error'}
 }
 const origin='https://agentic-tailor.vercel.app';
 async function access(write=false){
@@ -115,7 +117,7 @@ export default async function Commerciale({searchParams}:{searchParams:Promise<{
  return <main className="sales license-hub">
   <a href="/admin">← Amministrazione</a>
   <div className="hub-title"><h1>Aziende e licenze</h1><span>{companies.length} aziende · {installs.length} installazioni</span></div>
-  <InstallWindows generate={registrationCode}/>
+  <InstallWindows generate={registrationCode} companies={companies}/>
   <div className="hub-tools">{process.env.AT_AGENT_STUDIO==='1'&&<a href="/commerciale?studio=1">Creazione e rilascio agenti →</a>}
    <details><summary>＋ Nuova azienda</summary>
   <form action={save}><label>Nuova azienda<input name="name" required maxLength={120}/></label><button name="op" value="company">Registra azienda</button></form>

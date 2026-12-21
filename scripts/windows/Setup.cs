@@ -8,8 +8,8 @@ using System.Threading.Tasks;
 using System.Reflection;
 [assembly:AssemblyTitle("Agentic Tailor · Installazione aziendale")]
 [assembly:AssemblyProduct("Agentic Tailor")]
-[assembly:AssemblyVersion("0.1.19.0")]
-[assembly:AssemblyFileVersion("0.1.19.0")]
+[assembly:AssemblyVersion("0.1.20.0")]
+[assembly:AssemblyFileVersion("0.1.20.0")]
 namespace AgenticTailor {
 public sealed class Setup:Form {
  readonly Color navy=Color.FromArgb(17,40,67),teal=Color.FromArgb(0,105,95),muted=Color.FromArgb(68,88,109);
@@ -48,7 +48,7 @@ public sealed class Setup:Form {
    var l=TextAt("   0"+(i+1)+"     "+names[i],14,142+53*i,194,44,10,Color.White,true);
    l.TextAlign=ContentAlignment.MiddleLeft;l.BackColor=navy;steps[i]=l;l.Parent=rail;
   }
-  var version=TextAt("Windows x64   /   0.1.19",26,441,190,25,9,Color.LightSteelBlue);version.BackColor=navy;version.Parent=rail;
+  var version=TextAt("Windows x64   /   0.1.20",26,441,190,25,9,Color.LightSteelBlue);version.BackColor=navy;version.Parent=rail;
   heading=TextAt("",257,33,500,49,21,navy,true);
   description=TextAt("",260,91,478,76,11,muted);
   caption=TextAt("",260,177,478,25,10,navy,true);
@@ -84,7 +84,7 @@ public sealed class Setup:Form {
   if(n==0){
    heading.Text="Configura l’azienda";
    description.Text="Verranno installati l’applicazione e un database PostgreSQL privato per questo account Windows.";
-   caption.Text="Ragione sociale";field.Text=company;field.ReadOnly=engine.P!=null;
+   caption.Text="Ragione sociale (come su Vercel se esistente)";field.Text=company;field.ReadOnly=engine.P!=null;
    info.Text="Occorrono Internet e 1,8 GB di spazio libero. I database già presenti restano invariati. Nessun agente assegnato alla creazione.";
    next.Text=engine.P==null?"Installa":"Riprendi installazione";
   }else if(n==1){
@@ -95,7 +95,7 @@ public sealed class Setup:Form {
    heading.Text="Registra il computer";
    description.Text=company+"   ·   "+Environment.MachineName;
    caption.Text="Codice monouso di registrazione";field.Clear();field.MaxLength=48;
-   info.Text="In Aziende e licenze apri Installa su Windows e genera il codice. È valido per 30 minuti. Il sito riceverà il nome dell’azienda e del PC.";
+   info.Text="Su Vercel scegli nuova azienda o seleziona quella esistente e genera il codice. È valido per 30 minuti. Il sito riceverà il nome dell’azienda e del PC.";
    next.Text="Registra azienda";
   }else{
    heading.Text="Installazione registrata";
@@ -107,7 +107,7 @@ public sealed class Setup:Form {
  async Task Go(){
   if(working)return;
   int action=step;string value=field.Text.Trim();
-  if(action==0&&value.Length==0){notice.Text="Inserisci il nome della nuova azienda.";field.Focus();return;}
+  if(action==0&&value.Length==0){notice.Text="Inserisci il nome dell'azienda.";field.Focus();return;}
   working=true;next.Enabled=cancel.Enabled=field.Enabled=false;notice.Text="";
   bool close=false;
   try{

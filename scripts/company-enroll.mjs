@@ -65,7 +65,7 @@ async function run(){
   const result=await fetch(url+'register',{method:'POST',redirect:'error',signal:AbortSignal.timeout(30000),
    headers:{Authorization:'Bearer '+code,'Content-Type':'application/json'},
    body:JSON.stringify({name,id,computer,keyHash:hash(key),deviceHash:hash(row.device)})});
-  if(result.status===409)throw Error('Azienda o installazione già registrata. Controlla la console.');
+  if(result.status===409)throw Error('Controlla la ragione sociale e il tipo di codice. Per un secondo PC seleziona su Vercel la stessa azienda.');
   if(result.status===403)throw Error('Codice scaduto, inesistente o già utilizzato.');
   if(!result.ok||(await result.json()).id!==id)throw Error('Registrazione non confermata, HTTP '+result.status);
   await db.query('UPDATE company.connection SET requested=true WHERE id=$1',[id]);
