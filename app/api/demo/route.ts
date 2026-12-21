@@ -4,8 +4,8 @@ import {requirePersonalAccess} from '@/lib/access';
 import {NextRequest,NextResponse} from 'next/server';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
-import {clients,validClient,route,dayFor,available,makeEvent,manualEvent,calendarAppointments,calendarIntent,generalConversationHistory,resetConversation,Message} from '@/lib/domain';
-import {transact,storageMode} from '@/lib/store';
+import {emptyState,clients,validClient,route,dayFor,available,makeEvent,manualEvent,calendarAppointments,calendarIntent,generalConversationHistory,resetConversation,Message} from '@/lib/domain';
+import {pool,restrictedDatabase,transact,storageMode} from '@/lib/store';
 import {isPlannerRequest} from '@/lib/planner-domain';
 import {studioOverview} from '@/lib/planner-store';
 import {isProjectRequest,projectListAnswer} from '@/lib/projects-domain';
@@ -27,7 +27,13 @@ export const runtime='nodejs';
 export const maxDuration=60;
 async function base(){return readFile(path.join(process.cwd(),'agents/calendar/instructions.md'),'utf8');}
 function clientCheck(value:string){if(!validClient(value))throw Error('Cliente non valido.');if(process.env.CLIENT_ID&&process.env.CLIENT_ID!==value)throw Error('Cliente non abilitato in questa installazione.');}
-export async function GET(req:NextRequest){try{const client=req.nextUrl.searchParams.get('client')??process.env.CLIENT_ID??'dentist';clientCheck(client);await requirePersonalAccess(req,client);await ready();const awaitedAccount=await authenticatedAccount(req);const state=await transact(client,s=>structuredClone(s));return NextResponse.json({...state,enabledAgents:state.enabledAgents??[],accountEmail:awaitedAccount?.email??null,superuser:await isSuperuser(req),localDemo:isDemoSuperuser(req),baseMarkdown:await base(),storage:storageMode(),ai:aiReady(),aiQuotaUrl:aiQuotaUrl(),clients:clients.filter(c=>(!process.env.CLIENT_ID||c.id===process.env.CLIENT_ID)&&(isDemoSuperuser(req)||(awaitedAccount?.admin)||awaitedAccount?.clients.includes(c.id)))});}catch(e){return NextResponse.json({error:(e as Error).message},{status:400});}}
+export async function GET(req:NextRequest){try{const client=req.nextUrl.searchParams.get('client')??process.env.CLIENT_ID??'dentist';clientCheck(client);await requirePersonalAccess(req,client);await ready();const awaitedAccount=await authenticatedAccount(req);
+// A read must not wait on a writer or rewrite the workspace.
+const state=restrictedDatabase()
+ ? (await pool().query<{state:ReturnType<typeof emptyState>}>('SELECT state FROM tailor_demo_state WHERE client_id=$1',[client])).rows[0]?.state??emptyState()
+ : await transact(client,s=>structuredClone(s));
+
+return NextResponse.json({...state,enabledAgents:state.enabledAgents??[],accountEmail:awaitedAccount?.email??null,superuser:await isSuperuser(req),localDemo:isDemoSuperuser(req),baseMarkdown:await base(),storage:storageMode(),ai:aiReady(),aiQuotaUrl:aiQuotaUrl(),clients:clients.filter(c=>(!process.env.CLIENT_ID||c.id===process.env.CLIENT_ID)&&(isDemoSuperuser(req)||(awaitedAccount?.admin)||awaitedAccount?.clients.includes(c.id)))});}catch(e){return NextResponse.json({error:(e as Error).message},{status:400});}}
 export async function POST(req:NextRequest){try{
  if(req.headers.get('origin')&&new URL(req.headers.get('origin')!).host!==req.headers.get('host'))throw Error('Origine non consentita.');
  const b=await req.json();clientCheck(b.client);await requirePersonalAccess(req,b.client);await ready();const instructions=await base();
