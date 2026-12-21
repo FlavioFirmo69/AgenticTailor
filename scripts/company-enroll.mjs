@@ -11,7 +11,7 @@ if(!/^AT_[a-f0-9]{12}$/.test(n)||user!=='at_'+n.toLowerCase()||database!=='Agent
  !/^[0-9a-f-]{36}$/.test(id)||n!=='AT_'+id.replaceAll('-','').slice(0,12)||
  !/^[A-F0-9]{64}$/.test(password)||!/^[A-F0-9]{64}$/.test(key)||!name?.trim()||name.length>120)
  throw Error('Profilo non valido');
-const local={host:'127.0.0.1',port:5432,connectionTimeoutMillis:10000};
+const local={host:'127.0.0.1',port:profile.pgPort??5432,connectionTimeoutMillis:10000};
 const hash=x=>createHash('sha256').update(x).digest('hex');
 const url='https://agentic-tailor.vercel.app/api/license/';
 async function setup(){
@@ -19,9 +19,17 @@ async function setup(){
  try{
   await admin.connect();
   const exists=await admin.query('SELECT 1 FROM pg_roles WHERE rolname=$1 UNION ALL SELECT 1 FROM pg_database WHERE datname=$2',[user,database]);
-  if(exists.rowCount)throw Error('Database o ruolo già presente. Nessuna sovrascrittura.');
+  if(exists.rowCount){
+   if(!profile.pgPort)throw Error('Database o ruolo già presente. Nessuna sovrascrittura.');
+   // Resume only the dedicated local cluster after a partial first run.
+   const owner=await admin.query("SELECT pg_get_userbyid(datdba) owner FROM pg_database WHERE datname=$1",[database]);
+   if(owner.rowCount&&owner.rows[0].owner!==user)throw Error('Database già presente.');
+  }
+  if(!(await admin.query('SELECT 1 FROM pg_roles WHERE rolname=$1',[user])).rowCount){
   await admin.query("SELECT set_config('agentic_tailor.db_password',$1,false)",[password]);
   await admin.query(`DO $do$ BEGIN EXECUTE format('CREATE ROLE ${user} LOGIN PASSWORD %L',current_setting('agentic_tailor.db_password')); END $do$`);
+  }
+  if(!(await admin.query('SELECT 1 FROM pg_database WHERE datname=$1',[database])).rowCount)
   await admin.query(`CREATE DATABASE "${database}" OWNER ${user}`);
   await admin.query(`REVOKE ALL ON DATABASE "${database}" FROM PUBLIC`);
  }finally{await admin.end()}
@@ -33,6 +41,11 @@ async function run(){
  try{
   await db.connect();
   if(init){
+   if(profile.pgPort&&(await db.query("SELECT to_regclass('company.installation') existing")).rows[0].existing){
+    const same=await db.query("SELECT id FROM company.installation WHERE id=$1",[id]);
+    if(same.rowCount===1)return;
+    throw Error('Identità locale diversa.');
+   }
    await db.query('BEGIN');
    await db.query(`CREATE SCHEMA company AUTHORIZATION ${user};
     CREATE TABLE company.installation(singleton boolean PRIMARY KEY DEFAULT true CHECK(singleton),id uuid UNIQUE NOT NULL,license jsonb,denied boolean NOT NULL DEFAULT false);

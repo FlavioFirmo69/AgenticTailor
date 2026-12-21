@@ -14,7 +14,7 @@ const installRoot=process.env.COMPANY_INSTALL_ROOT??path.join(process.env.LOCALA
 const p=JSON.parse(fs.readFileSync(path.join(installRoot,n,'profile.json')));
 if(p.n!==n||p.user!=='at_'+n.toLowerCase()||p.database!=='AgenticTailor_'+n||
  !Number.isInteger(p.port)||p.port<1024||p.port>65535)throw Error('Profilo incoerente');
-const cfg={user:p.user,database:p.database,host:'127.0.0.1',port:5432,password:process.env.COMPANY_DB,connectionTimeoutMillis:5000};
+const cfg={user:p.user,database:p.database,host:'127.0.0.1',port:p.pgPort??5432,password:process.env.COMPANY_DB,connectionTimeoutMillis:5000};
 const key=process.env.COMPANY_KEY;
 const testMode=process.env.COMPANY_TEST_MODE==='1';
 const licenseUrl=testMode?process.env.COMPANY_LICENSE_URL:'https://agentic-tailor.vercel.app/api/license/check';
@@ -65,7 +65,7 @@ if(process.argv.includes('--test')){
  await read();
  const access=await accessStore(db,p.id,key,{testMode});
  const update=async()=>{await refresh();if(policy(await read()).state!=='Bloccata')await access.sync().catch(()=>false)};
- const base=path.join(process.env.LOCALAPPDATA,'AgenticTailor','Collaudo',n);
+ const base=path.join(installRoot,n);
  let cad;
  if(fs.existsSync(path.join(base,'cad-v1','release.json'))){
   const pool=new pg.Pool({...cfg,max:4,options:'-c search_path=company,pg_catalog'});
@@ -78,6 +78,10 @@ if(process.argv.includes('--test')){
   res.setHeader('Content-Security-Policy',"default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
   res.setHeader('Referrer-Policy','same-origin');
   if(req.headers.host!==addr)return res.writeHead(403).end();
+  if(req.url==='/health/installation'&&req.method==='GET'){
+   res.setHeader('Content-Type','text/plain');
+   return res.end(p.id);
+  }
   try{await handle(req,res)}catch{res.writeHead(503).end('Servizio locale non disponibile')}
  }).listen(p.port,'127.0.0.1');
  const run=()=>update().catch(()=>console.error(n,'Aggiornamento indisponibile'));

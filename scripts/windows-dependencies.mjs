@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 const src=JSON.parse(fs.readFileSync('package-lock.json','utf8')).packages;
-const root={name:'agentic-tailor-windows',version:'0.1.18',dependencies:{pg:src['node_modules/pg'].version,sharp:src['node_modules/sharp'].version}};
+const root={name:'agentic-tailor-windows',version:'0.1.19',dependencies:{pg:src['node_modules/pg'].version,sharp:src['node_modules/sharp'].version}};
 const packages={'':root},queue=new Set(Object.keys(root.dependencies));
 for(const name of queue){
  const key='node_modules/'+name,pkg=src[key];
