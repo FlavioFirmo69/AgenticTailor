@@ -1,4 +1,4 @@
-import {NextRequest,NextResponse} from 'next/server';import {requireSuperuser} from '@/lib/access';import {agendaCompletions,completeAgenda} from '@/lib/agenda-completion-store';import {transact} from '@/lib/store';
+import {NextRequest,NextResponse} from 'next/server';import {requireSuperuser} from '@/lib/access';import {agendaCompletions,completeAgenda} from '@/lib/agenda-completion-store';import {readWorkspace,transact} from '@/lib/store';
 import {canRescheduleHomeEvent,overdueAllDayAppointments,personalWeek} from '@/lib/home-agenda-domain';
 import {moveCalendarEvent} from '@/lib/calendar-move';
 import {linkedBookTitles} from '@/lib/publications-store';
@@ -7,7 +7,7 @@ import {plannedCaseAppointment,savePersonalCase} from '@/lib/personal-cases-stor
 import {checkPersonalCalendarConflicts} from '@/lib/second-brain-store';
 export const runtime='nodejs';
 function client(value:unknown){if(value!=='personal'||process.env.CLIENT_ID&&process.env.CLIENT_ID!=='personal')throw Error('Ambiente personale richiesto.');}
-export async function GET(req:NextRequest){try{await requireSuperuser(req);client(req.nextUrl.searchParams.get('client'));const result=await transact('personal',async s=>{
+export async function GET(req:NextRequest){try{await requireSuperuser(req);client(req.nextUrl.searchParams.get('client'));const result=await readWorkspace('personal',async s=>{
  const completed=await agendaCompletions();
  const overdue=s.enabledAgents?.includes('calendar')?overdueAllDayAppointments(s.events,new Set(completed.map(e=>e.id)),personalWeek().start):[];
  return {completed,events:s.events,overdue};

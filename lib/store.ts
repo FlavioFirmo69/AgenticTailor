@@ -22,3 +22,9 @@ export async function transact<T>(client:string,fn:(s:State)=>T|Promise<T>):Prom
  });
 }
 
+
+export async function readWorkspace<T>(client:string,read:(state:State)=>T|Promise<T>):Promise<T>{
+ if(!restrictedDatabase())return transact(client,read);
+ const {rows}=await pool().query<{state:State}>('SELECT state FROM tailor_demo_state WHERE client_id=$1',[client]);
+ return read(rows[0]?.state??emptyState());
+}
